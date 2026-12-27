@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pawn Structure Explorer</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <h1>Pawn Structure Explorer</h1>
+
+    <form method="POST">
+
+        <label>Chess.com Username</label>
+        <input type="text" name="username"
+               value="{{ username }}" required>
+
+        <label>FEN</label>
+        <textarea name="fen" rows="3"
+                  required>{{ fen }}</textarea>
+
+        <label>Search Mode</label>
+        <select name="mode">
+            <option value="p" {% if mode == 'p' %}selected{% endif %}>
+                Partial Match
+            </option>
+            <option value="e" {% if mode == 'e' %}selected{% endif %}>
+                Exact Match
+            </option>
+        </select>
+
+        <label>Time Controls</label>
+
+        <div class="checkbox-group">
+            {% for time in ["bullet", "blitz", "rapid", "daily"] %}
+                <label>
+                    <input type="checkbox"
+                           name="time_classes"
+                           value="{{ time }}"
+                           {% if time in time_classes %}checked{% endif %}>
+                    {{ time.capitalize() }}
+                </label>
+            {% endfor %}
+        </div>
+
+        <label>Player Color</label>
+        <select name="player_color">
+            <option value="">Either</option>
+            <option value="white"
+                {% if player_color == 'white' %}selected{% endif %}>
+                White
+            </option>
+            <option value="black"
+                {% if player_color == 'black' %}selected{% endif %}>
+                Black
+            </option>
+        </select>
+
+        <button type="submit">Search</button>
+
+    </form>
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    {% if results is not none %}
+
+        <h2>{{ results|length }} Matching Games</h2>
+
+        {% if stats %}
+
+        <div class="statistics">
+            <div>Wins: {{ stats.wins }}</div>
+            <div>Draws: {{ stats.draws }}</div>
+            <div>Losses: {{ stats.losses }}</div>
+            <div>Win Rate: {{ "%.2f"|format(stats.win_rate) }}%</div>
+            <div>Score Rate: {{ "%.2f"|format(stats.score_rate) }}%</div>
+        </div>
+
+        {% endif %}
+
+        <table>
+            <thead>
+                <tr>
+                    <th>White</th>
+                    <th>Black</th>
+                    <th>Time Control</th>
+                    <th>Matching Ply</th>
+                    <th>Game</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for game in results %}
+                <tr>
+                    <td>{{ game.white }}</td>
+                    <td>{{ game.black }}</td>
+                    <td>{{ game.time_class }}</td>
+                    <td>{{ game.ply }}</td>
+                    <td>
+                        <a href="{{ game.url }}"
+                           target="_blank"
+                           rel="noopener noreferrer">View Game</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    {% endif %}
+
+</body>
+</html>
